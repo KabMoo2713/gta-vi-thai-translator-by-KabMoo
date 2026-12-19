@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-<title>GTA VI Thai Translator</title>
+<title>GTA VI Thai Translator V2.0</title>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
@@ -17,13 +17,13 @@
 
 body{
  margin:0;
- padding:20px 15px 35px;
+ padding:18px 14px 35px;
  background:#15151b;
  color:#fff;
  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
 }
 
-header{text-align:center;margin:12px 0 22px}
+header{text-align:center;margin:10px 0 22px}
 h1{font-size:32px;color:#ff5965;margin:0;font-weight:900}
 header p{color:#aaa;font-size:11px;letter-spacing:3px}
 
@@ -31,8 +31,8 @@ header p{color:#aaa;font-size:11px;letter-spacing:3px}
  background:#25252e;
  border:1px solid #41414c;
  border-radius:17px;
- padding:16px;
- margin-bottom:15px;
+ padding:15px;
+ margin-bottom:14px;
 }
 
 h3{
@@ -42,20 +42,66 @@ h3{
  letter-spacing:1px;
 }
 
-video{
+.stage{
+ position:relative;
  width:100%;
  aspect-ratio:16/9;
- object-fit:cover;
+ overflow:hidden;
  border-radius:12px;
  background:#08080b;
+ touch-action:none;
+ user-select:none;
 }
+
+video{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:contain;
+}
+
+.selection{
+ position:absolute;
+ border:2px solid #ff4557;
+ background:rgba(255,50,70,.12);
+ border-radius:4px;
+ touch-action:none;
+}
+
+.selection-label{
+ position:absolute;
+ top:-23px;
+ left:-2px;
+ background:#ff4557;
+ color:white;
+ padding:3px 7px;
+ border-radius:4px;
+ font-size:10px;
+ white-space:nowrap;
+}
+
+.handle{
+ position:absolute;
+ width:23px;
+ height:23px;
+ background:#ff4557;
+ border:2px solid white;
+ border-radius:50%;
+ touch-action:none;
+}
+
+.handle.tl{left:-12px;top:-12px}
+.handle.tr{right:-12px;top:-12px}
+.handle.bl{left:-12px;bottom:-12px}
+.handle.br{right:-12px;bottom:-12px}
 
 button{
  border:0;
- border-radius:12px;
- padding:15px 8px;
+ border-radius:11px;
+ padding:14px 9px;
  color:white;
- font-size:15px;
+ font-size:14px;
  font-weight:bold;
  background:#a82b36;
  width:100%;
@@ -63,18 +109,26 @@ button{
 }
 
 button.secondary{background:#41414c}
-button:disabled{opacity:.45}
+button:disabled{opacity:.4}
 
 .buttons{
  display:grid;
  grid-template-columns:1fr 1fr;
- gap:10px;
+ gap:9px;
+}
+
+.tools{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:9px;
+ margin-top:12px;
 }
 
 .status{
  font-size:12px;
  color:#aaa;
- margin-top:10px;
+ margin-top:9px;
+ line-height:1.5;
 }
 
 .english{
@@ -88,7 +142,7 @@ button:disabled{opacity:.45}
  font-size:30px;
  font-weight:800;
  line-height:1.5;
- color:#fff;
+ color:white;
  overflow-wrap:anywhere;
 }
 
@@ -125,6 +179,11 @@ footer{
  font-size:11px;
  margin-top:20px;
 }
+
+@media(max-width:360px){
+ h1{font-size:27px}
+ .thai{font-size:26px}
+}
 </style>
 </head>
 
@@ -132,23 +191,51 @@ footer{
 
 <header>
  <h1>GTA VI</h1>
- <p>THAI LIVE TRANSLATOR</p>
+ <p>THAI LIVE TRANSLATOR V2.0</p>
 </header>
 
 <div class="panel">
- <h3>CAMERA LIVE</h3>
- <video id="video" autoplay muted playsinline></video>
+ <h3>CAMERA LIVE / เลือกพื้นที่ซับ</h3>
+
+ <div class="stage" id="stage">
+  <video id="video" autoplay muted playsinline></video>
+
+  <div class="selection" id="selection">
+   <div class="selection-label">พื้นที่อ่านซับ</div>
+   <div class="handle tl" data-handle="tl"></div>
+   <div class="handle tr" data-handle="tr"></div>
+   <div class="handle bl" data-handle="bl"></div>
+   <div class="handle br" data-handle="br"></div>
+  </div>
+ </div>
+
  <div class="status" id="status">
   ยังไม่ได้เปิดกล้อง
  </div>
+
+ <div class="tools">
+  <button class="secondary" id="resetFrame">
+   ↺ คืนค่ากรอบ
+  </button>
+  <button class="secondary" id="centerFrame">
+   ▣ กรอบกลางจอ
+  </button>
+ </div>
+
+ <p class="note">
+ ลากภายในกรอบเพื่อย้ายตำแหน่ง
+ ลากจุดกลมทั้ง 4 มุมเพื่อปรับขนาด
+ </p>
 </div>
 
 <div class="buttons">
  <button id="start">📷 เริ่มแปล</button>
- <button id="stop" class="secondary" disabled>⏸ หยุดแปล</button>
+ <button id="stop" class="secondary" disabled>
+  ⏸ หยุดแปล
+ </button>
 </div>
 
-<div class="panel" style="margin-top:15px">
+<div class="panel" style="margin-top:14px">
  <h3>ENGLISH SUBTITLE</h3>
  <div class="english" id="english">
   รอตรวจจับบทสนทนา...
@@ -165,7 +252,7 @@ footer{
 <div class="panel">
  <h3>ทดลองแปลข้อความ</h3>
  <textarea id="manual"
- placeholder="พิมพ์ประโยคภาษาอังกฤษที่ต้องการแปล"></textarea>
+ placeholder="พิมพ์ข้อความภาษาอังกฤษที่ต้องการแปล"></textarea>
  <button id="translate" style="margin-top:10px">
   แปลเป็นภาษาไทย
  </button>
@@ -182,7 +269,7 @@ footer{
   <option value="44px">ใหญ่มากพิเศษ</option>
  </select>
 
- <div style="height:15px"></div>
+ <div style="height:14px"></div>
 
  <label class="note">ความถี่ในการตรวจจับ</label>
  <select id="interval">
@@ -197,8 +284,8 @@ footer{
  <div class="status" id="engine">
   OCR: ยังไม่เริ่มทำงาน
  </div>
- <div class="status">
-  Translation: MyMemory Online
+ <div class="status" id="translationStatus">
+  Translation: พร้อมใช้งานเมื่อเชื่อมต่ออินเทอร์เน็ต
  </div>
  <div class="status">
   English → Thai
@@ -207,24 +294,22 @@ footer{
 
 <div class="panel">
  <h3>ประวัติการแปล</h3>
- <div id="history" class="note">
-  ยังไม่มีประวัติ
- </div>
+ <div id="history" class="note">ยังไม่มีประวัติ</div>
  <button id="clearHistory" class="secondary"
- style="margin-top:12px">
-  ล้างประวัติ
- </button>
+ style="margin-top:12px">ล้างประวัติ</button>
 </div>
 
 <canvas id="canvas" hidden></canvas>
 
 <footer>
- GTA VI THAI TRANSLATOR V1.0<br>
+ GTA VI THAI TRANSLATOR V2.0<br>
  Fan-made translation assistant
 </footer>
 
 <script>
 const video=document.getElementById("video");
+const stage=document.getElementById("stage");
+const selection=document.getElementById("selection");
 const canvas=document.getElementById("canvas");
 const ctx=canvas.getContext("2d");
 
@@ -245,9 +330,153 @@ let lastText="";
 let lastRequest=0;
 let historyList=[];
 
+let frame={
+ x:0.08,
+ y:0.62,
+ w:0.84,
+ h:0.27
+};
+
+// ตำแหน่งภาพจริงภายในกรอบแสดงกล้อง
+function getImageRect(){
+ const sw=stage.clientWidth;
+ const sh=stage.clientHeight;
+
+ const vw=video.videoWidth;
+ const vh=video.videoHeight;
+
+ if(!vw||!vh){
+  return {left:0,top:0,width:sw,height:sh};
+ }
+
+ const scale=Math.min(sw/vw,sh/vh);
+ const width=vw*scale;
+ const height=vh*scale;
+
+ return {
+  left:(sw-width)/2,
+  top:(sh-height)/2,
+  width,
+  height
+ };
+}
+
+function renderFrame(){
+ const r=getImageRect();
+
+ selection.style.left=(r.left+frame.x*r.width)+"px";
+ selection.style.top=(r.top+frame.y*r.height)+"px";
+ selection.style.width=(frame.w*r.width)+"px";
+ selection.style.height=(frame.h*r.height)+"px";
+}
+
+function setFrame(x,y,w,h){
+ const minW=0.08;
+ const minH=0.06;
+
+ x=Math.max(0,Math.min(x,1-minW));
+ y=Math.max(0,Math.min(y,1-minH));
+
+ w=Math.max(minW,Math.min(w,1-x));
+ h=Math.max(minH,Math.min(h,1-y));
+
+ frame={x,y,w,h};
+ renderFrame();
+}
+
+function resetFrame(){
+ setFrame(0.08,0.62,0.84,0.27);
+}
+
+function centerFrame(){
+ setFrame(0.15,0.35,0.70,0.30);
+}
+
+document.getElementById("resetFrame")
+ .addEventListener("click",resetFrame);
+
+document.getElementById("centerFrame")
+ .addEventListener("click",centerFrame);
+
+// ระบบลากและปรับขนาดกรอบด้วยนิ้ว
+let drag=null;
+
+stage.addEventListener("pointerdown",event=>{
+ const r=getImageRect();
+
+ const handle=event.target.closest("[data-handle]");
+ const isInside=event.target===selection ||
+  selection.contains(event.target);
+
+ if(!isInside)return;
+
+ event.preventDefault();
+ stage.setPointerCapture(event.pointerId);
+
+ drag={
+  type:handle?"resize":"move",
+  corner:handle?.dataset.handle,
+  startX:(event.clientX-r.left)/r.width,
+  startY:(event.clientY-r.top)/r.height,
+  original:{...frame}
+ };
+});
+
+stage.addEventListener("pointermove",event=>{
+ if(!drag)return;
+
+ event.preventDefault();
+
+ const r=getImageRect();
+
+ const px=(event.clientX-r.left)/r.width;
+ const py=(event.clientY-r.top)/r.height;
+
+ const dx=px-drag.startX;
+ const dy=py-drag.startY;
+
+ const f=drag.original;
+
+ if(drag.type==="move"){
+  setFrame(
+   f.x+dx,
+   f.y+dy,
+   f.w,
+   f.h
+  );
+  return;
+ }
+
+ let left=f.x;
+ let right=f.x+f.w;
+ let top=f.y;
+ let bottom=f.y+f.h;
+
+ if(drag.corner.includes("l"))left=f.x+dx;
+ if(drag.corner.includes("r"))right=f.x+f.w+dx;
+ if(drag.corner.includes("t"))top=f.y+dy;
+ if(drag.corner.includes("b"))bottom=f.y+f.h+dy;
+
+ left=Math.max(0,Math.min(left,right-0.08));
+ right=Math.min(1,Math.max(right,left+0.08));
+ top=Math.max(0,Math.min(top,bottom-0.06));
+ bottom=Math.min(1,Math.max(bottom,top+0.06));
+
+ setFrame(left,top,right-left,bottom-top);
+});
+
+function endDrag(){
+ drag=null;
+}
+
+stage.addEventListener("pointerup",endDrag);
+stage.addEventListener("pointercancel",endDrag);
+
+window.addEventListener("resize",renderFrame);
+
+// การแปลข้อความ
 function cleanText(text){
- return text
-  .replace(/\s+/g," ")
+ return text.replace(/\s+/g," ")
   .replace(/[|_~]/g," ")
   .trim();
 }
@@ -257,64 +486,72 @@ async function translateText(text){
  if(!text)return;
 
  thai.textContent="กำลังแปลภาษา...";
+ document.getElementById("translationStatus")
+  .textContent="กำลังติดต่อบริการแปลภาษา...";
 
  try{
   const url=
-   "https://api.mymemory.translated.net/get?q="
-   +encodeURIComponent(text)
-   +"&langpair=en|th";
+   "https://api.mymemory.translated.net/get?q="+
+   encodeURIComponent(text)+
+   "&langpair=en|th";
 
   const response=await fetch(url);
 
-  if(!response.ok){
-   throw new Error("Translation unavailable");
-  }
+  if(!response.ok)throw new Error("HTTP error");
 
   const data=await response.json();
 
   if(data.responseStatus!==200){
-   throw new Error("Translation limit or error");
+   throw new Error("Translation unavailable");
   }
 
   const result=data.responseData?.translatedText;
 
-  if(!result){
-   throw new Error("No translation");
-  }
+  if(!result)throw new Error("No translation");
 
   thai.textContent=result;
+
+  document.getElementById("translationStatus")
+   .textContent="Translation: เชื่อมต่อสำเร็จ";
+
   addHistory(text,result);
 
  }catch(error){
-  thai.textContent="ไม่สามารถแปลได้ กรุณาลองใหม่";
-  statusText.textContent=
-   "บริการแปลอาจจำกัดการใช้งาน หรืออินเทอร์เน็ตขัดข้อง";
+  thai.textContent="แปลไม่สำเร็จ กรุณาลองใหม่";
+  document.getElementById("translationStatus")
+   .textContent="บริการแปลอาจจำกัดโควตาหรืออินเทอร์เน็ตขัดข้อง";
  }
 }
 
+// ประวัติการแปล
 function addHistory(source,result){
  historyList.unshift({source,result});
  historyList=historyList.slice(0,10);
 
- document.getElementById("history").innerHTML=
-  historyList.map(item=>
-   "<div style='padding:10px 0;border-bottom:1px solid #444'>"+
-   "<div style='color:#bbb'>"+escapeHTML(item.source)+"</div>"+
-   "<div style='color:white;font-size:17px;margin-top:5px'>"+
-   escapeHTML(item.result)+"</div></div>"
-  ).join("");
+ const box=document.getElementById("history");
+ box.replaceChildren();
+
+ historyList.forEach(item=>{
+  const entry=document.createElement("div");
+  entry.style.padding="10px 0";
+  entry.style.borderBottom="1px solid #444";
+
+  const original=document.createElement("div");
+  original.style.color="#bbb";
+  original.textContent=item.source;
+
+  const translated=document.createElement("div");
+  translated.style.color="white";
+  translated.style.fontSize="17px";
+  translated.style.marginTop="5px";
+  translated.textContent=item.result;
+
+  entry.append(original,translated);
+  box.appendChild(entry);
+ });
 }
 
-function escapeHTML(text){
- return text.replace(/[&<>"']/g,char=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- }[char]));
-}
-
+// อ่านเฉพาะบริเวณกรอบสีแดง
 async function scanSubtitle(){
  if(!running||busy||!worker)return;
  if(video.readyState<2)return;
@@ -322,30 +559,33 @@ async function scanSubtitle(){
  busy=true;
 
  try{
-  const width=video.videoWidth;
-  const height=video.videoHeight;
+  const vw=video.videoWidth;
+  const vh=video.videoHeight;
 
-  if(!width||!height)return;
+  if(!vw||!vh)return;
 
-  // ตรวจจับบริเวณด้านล่างของหน้าจอเกม
-  const cropY=Math.floor(height*0.55);
-  const cropH=height-cropY;
+  const sx=Math.max(0,Math.floor(frame.x*vw));
+  const sy=Math.max(0,Math.floor(frame.y*vh));
 
-  canvas.width=width;
-  canvas.height=cropH;
+  const sw=Math.min(vw-sx,Math.floor(frame.w*vw));
+  const sh=Math.min(vh-sy,Math.floor(frame.h*vh));
+
+  if(sw<20||sh<20)return;
+
+  // ขยายภาพก่อน OCR เพื่อให้อ่านตัวอักษรง่ายขึ้น
+  canvas.width=Math.min(sw*2,1800);
+  canvas.height=Math.min(sh*2,900);
 
   ctx.drawImage(
    video,
-   0,cropY,width,cropH,
-   0,0,width,cropH
+   sx,sy,sw,sh,
+   0,0,canvas.width,canvas.height
   );
 
   const result=await worker.recognize(canvas);
   const text=cleanText(result.data.text);
 
-  // ตรวจสอบข้อความซ้ำ
-  if(text.length>=4 && text!==lastText){
-
+  if(text.length>=4&&text!==lastText){
    lastText=text;
    english.textContent=text;
 
@@ -376,7 +616,13 @@ function scheduleScan(){
 async function startApp(){
  if(!navigator.mediaDevices?.getUserMedia){
   statusText.textContent=
-   "กรุณาเปิดเว็บไซต์ผ่าน HTTPS ใน Safari";
+   "ต้องเปิดผ่าน HTTPS ใน Safari";
+  return;
+ }
+
+ if(typeof Tesseract==="undefined"){
+  statusText.textContent=
+   "โหลด OCR ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต";
   return;
  }
 
@@ -396,7 +642,9 @@ async function startApp(){
   video.srcObject=stream;
   await video.play();
 
-  statusText.textContent="กำลังโหลด OCR ภาษาอังกฤษ...";
+  renderFrame();
+
+  statusText.textContent="กำลังโหลดระบบอ่านซับ...";
   engine.textContent="OCR: กำลังโหลด";
 
   worker=await Tesseract.createWorker("eng");
@@ -405,15 +653,16 @@ async function startApp(){
   stopBtn.disabled=false;
 
   engine.textContent="OCR: พร้อมใช้งาน";
-  statusText.textContent="กำลังตรวจจับข้อความ";
+  statusText.textContent="กำลังอ่านเฉพาะพื้นที่กรอบสีแดง";
 
   scheduleScan();
+  scanSubtitle();
 
  }catch(error){
   statusText.textContent=
    "ไม่สามารถเริ่มระบบได้: "+error.message;
 
-  stopApp();
+  await stopApp();
  }
 }
 
@@ -432,11 +681,13 @@ async function stopApp(){
  if(worker){
   const oldWorker=worker;
   worker=null;
+
   try{
    await oldWorker.terminate();
   }catch(error){}
  }
 
+ busy=false;
  startBtn.disabled=false;
  stopBtn.disabled=true;
 
@@ -449,8 +700,7 @@ stopBtn.addEventListener("click",stopApp);
 
 document.getElementById("translate")
  .addEventListener("click",()=>{
-  const text=document.getElementById("manual").value;
-  translateText(text);
+  translateText(document.getElementById("manual").value);
  });
 
 document.getElementById("fontSize")
@@ -478,6 +728,9 @@ window.addEventListener("pagehide",()=>{
   stream.getTracks().forEach(track=>track.stop());
  }
 });
+
+// แสดงกรอบเริ่มต้น
+renderFrame();
 </script>
 
 </body>
