@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10151d">
+  <title>GTA VI Thai Translator V4.0 — Audio Monitor</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1017; --panel:#151e29; --line:#293747; --text:#f3f6fa; --muted:#a7b4c3; --green:#35d07f; --yellow:#ffd166; --red:#ff647c; }
+    * { box-sizing:border-box }
+    body { margin:0; padding:22px 16px calc(30px + env(safe-area-inset-bottom)); background:radial-gradient(ellipse at top,#1a2a39 0,#0b1017 55%); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { max-width:620px; margin:0 auto }
+    header { text-align:center; margin:8px 0 22px }
+    .eyebrow { color:var(--green); font-size:12px; font-weight:800; letter-spacing:2px }
+    h1 { margin:8px 0 5px; font-size:clamp(25px,7vw,36px); letter-spacing:.3px }
+    .subtitle { margin:0; color:var(--muted); font-size:14px }
+    .backlink { display:inline-block; margin-top:13px; color:#8ee8b7; font-size:13px; text-decoration:none; border:1px solid #315744; padding:8px 12px; border-radius:999px }
+    .backlink:focus { outline:2px solid var(--green); outline-offset:3px }
+    .card { background:rgba(21,30,41,.94); border:1px solid var(--line); border-radius:18px; padding:18px; margin:14px 0; box-shadow:0 12px 32px #0003 }
+    .statusrow { display:flex; align-items:center; gap:10px; font-weight:700 }
+    .dot { width:10px; height:10px; border-radius:50%; background:#788696; box-shadow:0 0 0 4px #78869622 }
+    .dot.live { background:var(--green); box-shadow:0 0 0 4px #35d07f22 }
+    .dot.error { background:var(--red); box-shadow:0 0 0 4px #ff647c22 }
+    #statusText { font-size:14px }
+    .meter-head { display:flex; justify-content:space-between; align-items:end; margin-bottom:12px }
+    .meter-head strong { font-size:15px }
+    #levelNumber { font-size:28px; font-weight:800; font-variant-numeric:tabular-nums }
+    .meter { height:24px; width:100%; border-radius:99px; overflow:hidden; background:#263341; border:1px solid #344658; position:relative }
+    #meterFill { height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#35d07f 0%,#a9df5c 65%,#ffd166 85%,#ff647c 100%); transition:width .07s linear }
+    .ticks { display:flex; justify-content:space-between; color:var(--muted); font-size:11px; margin-top:7px }
+    .metrics { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px }
+    .metric { padding:12px; border-radius:12px; background:#0e1620; border:1px solid #263747 }
+    .metric span { display:block; color:var(--muted); font-size:12px; margin-bottom:5px }
+    .metric b { font-size:20px; font-variant-numeric:tabular-nums }
+    .buttons { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px }
+    button { appearance:none; border:0; border-radius:13px; padding:15px 12px; font-size:15px; font-weight:800; cursor:pointer; min-height:50px }
+    button:disabled { opacity:.4; cursor:not-allowed }
+    #startBtn { background:var(--green); color:#062013 }
+    #stopBtn { background:#293747; color:var(--text); border:1px solid #405365 }
+    .hint { color:var(--muted); font-size:13px; line-height:1.65; margin:10px 0 0 }
+    .note { border-left:3px solid var(--yellow); padding:2px 0 2px 12px; color:#d6deea; font-size:13px; line-height:1.65 }
+    ul { padding-left:20px; color:var(--muted); font-size:13px; line-height:1.8; margin-bottom:0 }
+    footer { text-align:center; color:#718194; font-size:11px; padding:14px }
+    @media (max-width:380px) { body{padding-left:12px;padding-right:12px}.card{padding:15px} }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">GTA VI • THAI TRANSLATOR</div>
+    <h1>V4.0 Audio Monitor</h1>
+    <p class="subtitle">ทดลองรับเสียงจากทีวีผ่านไมโครโฟน iPhone</p>
+    <a class="backlink" href="https://kabmoo2713.github.io/gta-vi-thai-translator-by-KabMoo/">← กลับไปหน้า V2.0 เดิม</a>
+  </header>
+
+  <section class="card">
+    <div class="statusrow"><span id="statusDot" class="dot"></span><span id="statusText" role="status" aria-live="polite">ยังไม่ได้เริ่มตรวจจับเสียง</span></div>
+    <p class="hint" id="detailText">กด “เริ่มตรวจจับเสียง” แล้วอนุญาตไมโครโฟน หาก Safari ถามอีกครั้ง</p>
+    <div class="buttons">
+      <button id="startBtn" type="button">เริ่มตรวจจับเสียง</button>
+      <button id="stopBtn" type="button" disabled>หยุดไมโครโฟน</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="meter-head">
+      <strong>ระดับเสียงจากไมโครโฟน</strong>
+      <span id="levelNumber">0%</span>
+    </div>
+    <div class="meter" role="meter" aria-label="ระดับเสียงไมโครโฟน" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div id="meterFill"></div>
+    </div>
+    <div class="ticks"><span>เงียบ</span><span>ปานกลาง</span><span>ดัง</span></div>
+    <div class="metrics">
+      <div class="metric"><span>ระดับเสียงเฉลี่ย (RMS)</span><b id="rmsValue">0.000</b></div>
+      <div class="metric"><span>ระดับเสียงสูงสุด (Peak)</span><b id="peakValue">0.000</b></div>
+      <div class="metric"><span>สถานะเสียง</span><b id="soundState">รอเสียง</b></div>
+      <div class="metric"><span>เวลาทำงาน</span><b id="elapsed">00:00</b></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <strong>วิธีทดสอบ</strong>
+    <ul>
+      <li>วาง iPhone ห่างจากลำโพงทีวีประมาณ 1–2 เมตร</li>
+      <li>เปิดเสียงเกมในระดับปกติ แล้วกดเริ่มตรวจจับเสียง</li>
+      <li>แถบระดับเสียงควรขยับตามเสียงจากทีวี</li>
+      <li>ทดลองพูดใกล้โทรศัพท์เพื่อเปรียบเทียบระดับเสียง</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <p class="note"><strong>ความเป็นส่วนตัว:</strong> เวอร์ชันนี้วิเคราะห์ระดับเสียงภายในเบราว์เซอร์เท่านั้น ไม่มีการบันทึกเสียง ไม่มีการส่งเสียงขึ้นเซิร์ฟเวอร์ และยังไม่ถอดเสียงหรือแปลภาษา</p>
+    <p class="hint">Phase 1 เป็นเพียงระบบตรวจจับระดับเสียง (Audio Monitor) ขั้นถัดไปจึงค่อยเพิ่มระบบรู้จำคำพูดและแปลไทย</p>
+  </section>
+  <footer>GTA VI Thai Translator • V4.0 Phase 1 • Local microphone meter</footer>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const startBtn = document.getElementById("startBtn");
+  const stopBtn = document.getElementById("stopBtn");
+  const statusDot = document.getElementById("statusDot");
+  const statusText = document.getElementById("statusText");
+  const detailText = document.getElementById("detailText");
+  const meterFill = document.getElementById("meterFill");
+  const levelNumber = document.getElementById("levelNumber");
+  const rmsValue = document.getElementById("rmsValue");
+  const peakValue = document.getElementById("peakValue");
+  const soundState = document.getElementById("soundState");
+  const elapsed = document.getElementById("elapsed");
+  const meter = document.querySelector('[role="meter"]');
+
+  let stream = null;
+  let audioContext = null;
+  let analyser = null;
+  let source = null;
+  let rafId = null;
+  let startedAt = 0;
+  let elapsedTimer = null;
+  let smoothedLevel = 0;
+
+  function setStatus(message, mode = "") {
+    statusText.textContent = message;
+    statusDot.className = "dot" + (mode ? " " + mode : "");
+  }
+
+  function formatTime(totalSeconds) {
+    const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+    const seconds = (totalSeconds % 60).toString().padStart(2, "0");
+    return `${minutes}:${seconds}`;
+  }
+
+  function resetMeter() {
+    meterFill.style.width = "0%";
+    levelNumber.textContent = "0%";
+    rmsValue.textContent = "0.000";
+    peakValue.textContent = "0.000";
+    soundState.textContent = "รอเสียง";
+    meter.setAttribute("aria-valuenow", "0");
+    smoothedLevel = 0;
+  }
+
+  async function startMicrophone() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setStatus("เบราว์เซอร์นี้ไม่รองรับการเข้าถึงไมโครโฟน", "error");
+      detailText.textContent = "โปรดเปิดผ่าน Safari รุ่นปัจจุบันและเว็บไซต์ HTTPS";
+      return;
+    }
+
+    startBtn.disabled = true;
+    setStatus("กำลังขอใช้งานไมโครโฟน…");
+    detailText.textContent = "หากมีหน้าต่างถามสิทธิ์ ให้เลือกอนุญาต";
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        },
+        video: false
+      });
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) throw new Error("อุปกรณ์นี้ไม่รองรับ Web Audio API");
+
+      audioContext = new AudioContextClass();
+      if (audioContext.state === "suspended") await audioContext.resume();
+
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.15;
+
+      source = audioContext.createMediaStreamSource(stream);
+      source.connect(analyser);
+
+      startedAt = Date.now();
+      elapsedTimer = window.setInterval(() => {
+        elapsed.textContent = formatTime(Math.floor((Date.now() - startedAt) / 1000));
+      }, 250);
+
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+      setStatus("กำลังตรวจจับเสียงจากไมโครโฟน", "live");
+      detailText.textContent = "ลองเปิดเสียงทีวี แล้วสังเกตแถบระดับเสียงด้านล่าง";
+      updateMeter();
+    } catch (error) {
+      console.error(error);
+      stopEverything();
+      startBtn.disabled = false;
+
+      if (error && (error.name === "NotAllowedError" || error.name === "PermissionDeniedError")) {
+        setStatus("ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน", "error");
+        detailText.textContent = "ตรวจสอบการตั้งค่า iPhone > Safari > Microphone และการตั้งค่าเว็บไซต์ใน Safari";
+      } else if (error && error.name === "NotFoundError") {
+        setStatus("ไม่พบไมโครโฟน", "error");
+        detailText.textContent = "ตรวจสอบไมโครโฟนของ iPhone แล้วลองอีกครั้ง";
+      } else {
+        setStatus("เริ่มไมโครโฟนไม่สำเร็จ", "error");
+        detailText.textContent = error && error.message ? error.message : "ลองรีเฟรชหน้าเว็บและเริ่มใหม่";
+      }
+    }
+  }
+
+  function updateMeter() {
+    if (!analyser) return;
+
+    const samples = new Float32Array(analyser.fftSize);
+    analyser.getFloatTimeDomainData(samples);
+
+    let sumSquares = 0;
+    let peak = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const value = samples[i];
+      sumSquares += value * value;
+      const absolute = Math.abs(value);
+      if (absolute > peak) peak = absolute;
+    }
+
+    const rms = Math.sqrt(sumSquares / samples.length);
+    // ปรับสเกลเพื่อให้แถบอ่านง่าย ไม่ใช่ค่าความดังหน่วย dB SPL
+    const rawPercent = Math.min(100, Math.max(0, rms * 350));
+    smoothedLevel = smoothedLevel * 0.65 + rawPercent * 0.35;
+    const shownPercent = Math.round(smoothedLevel);
+
+    meterFill.style.width = shownPercent + "%";
+    levelNumber.textContent = shownPercent + "%";
+    rmsValue.textContent = rms.toFixed(3);
+    peakValue.textContent = peak.toFixed(3);
+    meter.setAttribute("aria-valuenow", String(shownPercent));
+
+    if (rms < 0.004) {
+      soundState.textContent = "เงียบ";
+    } else if (rms < 0.025) {
+      soundState.textContent = "เสียงเบา";
+    } else if (rms < 0.09) {
+      soundState.textContent = "เสียงปานกลาง";
+    } else {
+      soundState.textContent = "เสียงดัง";
+    }
+
+    rafId = requestAnimationFrame(updateMeter);
+  }
+
+  function stopEverything() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    if (elapsedTimer !== null) {
+      clearInterval(elapsedTimer);
+      elapsedTimer = null;
+    }
+    if (source) {
+      try { source.disconnect(); } catch (_) {}
+      source = null;
+    }
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      stream = null;
+    }
+    if (audioContext) {
+      const oldContext = audioContext;
+      audioContext = null;
+      analyser = null;
+      oldContext.close().catch(() => {});
+    }
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    elapsed.textContent = "00:00";
+    resetMeter();
+  }
+
+  startBtn.addEventListener("click", startMicrophone);
+  stopBtn.addEventListener("click", () => {
+    stopEverything();
+    setStatus("หยุดไมโครโฟนแล้ว");
+    detailText.textContent = "กดเริ่มตรวจจับเสียงเพื่อทดสอบอีกครั้ง";
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && stream) {
+      stopEverything();
+      setStatus("หยุดไมโครโฟนอัตโนมัติเมื่อออกจากหน้าเว็บ");
+      detailText.textContent = "กลับมาที่หน้านี้แล้วกดเริ่มตรวจจับเสียงอีกครั้ง";
+    }
+  });
+
+  window.addEventListener("pagehide", stopEverything);
+})();
+</script>
+</body>
+</html>
